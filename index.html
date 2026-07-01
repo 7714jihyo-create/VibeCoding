@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="생산성 극대화를 위한 모던 웹 타이머입니다. 깔끔하고 미려한 디자인과 8분 파스타 타이머 모드를 제공합니다.">
+  <title>Focus Timer - 생산성을 위한 모던 웹 타이머</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <!-- 배경 그라데이션 및 블러 효과 -->
+  <div class="ambient-glow"></div>
+  <!-- 이모지 파티클 표시 영역 -->
+  <div class="emoji-area" id="emojiArea"></div>
+
+  <!-- 메인 타이머 카드 컨테이너 -->
+  <div class="timer-container" id="timerContainer">
+    
+    <!-- 상단 타이틀 및 설명 -->
+    <div class="timer-header">
+      <h1 id="timerTitle">Focus Timer</h1>
+      <p id="timerSubtitle">Maximize Productivity</p>
+    </div>
+
+    <!-- 진행률 원형 링(SVG) 및 중앙 디스플레이 -->
+    <div class="visual-ring-container">
+      <svg class="progress-ring" width="240" height="240">
+        <defs>
+          <!-- 진행률 링에 사용할 그라데이션 정의 -->
+          <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="var(--accent-primary)" />
+            <stop offset="100%" stop-color="var(--accent-secondary)" />
+          </linearGradient>
+        </defs>
+        <!-- 배경 원형 트랙 -->
+        <circle class="progress-ring__circle-bg" cx="120" cy="120" r="108" />
+        <!-- 실제 진행 시간이 반영되는 원형 링 -->
+        <circle class="progress-ring__circle" id="progressCircle" stroke="url(#ringGradient)" cx="120" cy="120" r="108" />
+      </svg>
+
+      <!-- 중앙 영역 (시간 설정 입력 창 / 카운트다운 디스플레이) -->
+      <div class="center-content">
+        <!-- 시간 설정 입력 창 (설정 모드에서 노출) -->
+        <div class="time-settings" id="timeSettings">
+          <div class="time-input-group">
+            <input type="number" id="inputHours" class="time-input" min="0" max="23" value="00" placeholder="00" aria-label="Hours">
+            <span class="time-label">HH</span>
+          </div>
+          <span class="time-separator">:</span>
+          <div class="time-input-group">
+            <input type="number" id="inputMinutes" class="time-input" min="0" max="59" value="05" placeholder="00" aria-label="Minutes">
+            <span class="time-label">MM</span>
+          </div>
+          <span class="time-separator">:</span>
+          <div class="time-input-group">
+            <input type="number" id="inputSeconds" class="time-input" min="0" max="59" value="00" placeholder="00" aria-label="Seconds">
+            <span class="time-label">SS</span>
+          </div>
+        </div>
+
+        <!-- 실시간 카운트다운 디스플레이 (타이머 시작 후 노출) -->
+        <div class="digital-display hidden" id="digitalDisplay">
+          <div class="digital-time" id="digitalTime">00:05:00</div>
+          <div class="digital-state" id="digitalState">준비</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 빠른 타이머 프리셋 버튼 (타이머가 동작 중일 때는 숨겨짐) -->
+    <div class="presets-container" id="presetsContainer">
+      <button class="preset-btn" data-seconds="300">5 M</button>
+      <button class="preset-btn" data-seconds="600">10 M</button>
+      <button class="preset-btn" data-seconds="1500">25 M</button>
+      <button class="preset-btn" data-seconds="3600">1 H</button>
+    </div>
+
+    <!-- 특별 파스타 타이머 버튼 (타이머가 동작 중일 때는 숨겨짐) -->
+    <div class="pasta-container" id="pastaContainer">
+      <button class="btn preset-btn pasta-btn" id="btnPasta">🍝 8분 파스타 타이머</button>
+    </div>
+
+    <!-- 제어용 버튼 (초기화 및 시작/일시정지) -->
+    <div class="controls">
+      <button class="btn btn-secondary btn-reset-active" id="btnReset" disabled>초기화</button>
+      <button class="btn btn-primary" id="btnStart">시작</button>
+    </div>
+
+  </div>
+
+  <!-- 애플리케이션 핵심 로직 -->
+  <script src="app.js"></script>
+</body>
+</html>

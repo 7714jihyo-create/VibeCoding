@@ -1,0 +1,432 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --bg-color: #05050a;
+  --card-bg: rgba(255, 255, 255, 0.02);
+  --card-border: rgba(255, 255, 255, 0.07);
+  --accent-primary: hsl(265, 85%, 65%); /* 네온 퍼플 */
+  --accent-secondary: hsl(180, 85%, 55%); /* 네온 시안 */
+  --accent-rose: hsl(340, 85%, 60%); /* 종료 알람 로즈 */
+  --accent-orange: hsl(35, 90%, 55%); /* 일시정지 오렌지 */
+  
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.5);
+  --text-tertiary: rgba(255, 255, 255, 0.25);
+  
+  --shadow-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.5),
+                 0 0 24px 0 rgba(120, 80, 255, 0.15);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+body {
+  background-color: var(--bg-color);
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(120, 80, 255, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(0, 240, 255, 0.06) 0%, transparent 40%);
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  color: var(--text-primary);
+}
+
+/* 배경용 은은한 광원 효과 */
+.ambient-glow {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(120, 80, 255, 0.05) 0%, transparent 70%);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* 글래스모피즘 타이머 컨테이너 */
+.timer-container {
+  position: relative;
+  z-index: 1;
+  width: 380px;
+  padding: 40px 30px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 32px;
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  box-shadow: var(--shadow-glow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 35px;
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 알람 활성화 상태 */
+.timer-container.alarm-active {
+  border-color: rgba(255, 75, 110, 0.4);
+  box-shadow: 0 8px 32px 0 rgba(255, 75, 110, 0.2), 
+              0 0 40px 0 rgba(255, 75, 110, 0.15);
+  animation: pulseAlarm 1s infinite alternate;
+}
+
+@keyframes pulseAlarm {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.02);
+  }
+}
+
+/* 타이머 헤더 영역 */
+.timer-header {
+  text-align: center;
+}
+
+.timer-header h1 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  background: linear-gradient(135deg, #ffffff 0%, var(--text-secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 4px;
+}
+
+.timer-header p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 500;
+}
+
+/* 진행률 링 및 중앙 디스플레이 영역 */
+.visual-ring-container {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.progress-ring {
+  transform: rotate(-90deg);
+}
+
+.progress-ring__circle-bg {
+  fill: transparent;
+  stroke: rgba(255, 255, 255, 0.03);
+  stroke-width: 8;
+}
+
+.progress-ring__circle {
+  fill: transparent;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.1s linear, stroke 0.3s ease;
+  filter: drop-shadow(0 0 6px var(--accent-secondary));
+}
+
+/* 중앙 영역 (입력 폼과 디지털 시계 전환) */
+.center-content {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+/* 타이머 시간 입력 폼 */
+.time-settings {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.time-input-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.time-input {
+  width: 48px;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'Outfit', sans-serif;
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: center;
+  border-bottom: 2px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.time-input:focus {
+  border-bottom-color: var(--accent-secondary);
+  color: var(--accent-secondary);
+}
+
+/* 숫자 입력창 우측 증감 화살표 제거 */
+.time-input::-webkit-outer-spin-button,
+.time-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.time-input[type=number] {
+  -moz-appearance: textfield;
+}
+
+.time-separator {
+  font-size: 26px;
+  font-weight: 300;
+  color: var(--text-tertiary);
+  margin-bottom: 4px;
+}
+
+.time-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* 디지털 카운트다운 표시기 */
+.digital-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.digital-time {
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.1);
+}
+
+.digital-state {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--accent-secondary);
+  margin-top: 4px;
+}
+
+/* 상태 전환을 위한 숨김 처리 유틸리티 */
+.hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: scale(0.9);
+  position: absolute;
+}
+
+/* 제어용 버튼 영역 */
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.btn {
+  border: none;
+  outline: none;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  border-radius: 16px;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 개별 버튼 기본 스타일 */
+.btn-primary {
+  flex: 2;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, var(--accent-primary) 0%, #894eff 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(120, 80, 255, 0.3),
+              inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(120, 80, 255, 0.4),
+              inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  flex: 1;
+  padding: 16px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: var(--text-primary);
+  transform: translateY(-2px);
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* 상태별 버튼 테마 스타일 */
+.btn-pause-active {
+  background: rgba(255, 179, 0, 0.08) !important;
+  border-color: rgba(255, 179, 0, 0.2) !important;
+  color: var(--accent-orange) !important;
+}
+
+.btn-pause-active:hover {
+  background: rgba(255, 179, 0, 0.12) !important;
+  border-color: rgba(255, 179, 0, 0.3) !important;
+}
+
+.btn-reset-active:hover {
+  background: rgba(255, 75, 110, 0.08) !important;
+  border-color: rgba(255, 75, 110, 0.2) !important;
+  color: var(--accent-rose) !important;
+}
+
+/* 단축 시간 프리셋 버튼 */
+.presets-container {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.preset-btn {
+  flex: 1;
+  padding: 8px 0;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.preset-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.preset-btn:active {
+  transform: translateY(0);
+}
+
+/* 특별 파스타 타이머 스타일 */
+.pasta-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.pasta-btn {
+  width: 100%;
+  padding: 12px 0;
+  background: linear-gradient(135deg, #ff5e62 0%, #ff9966 100%) !important;
+  border: 1px solid rgba(255, 94, 98, 0.2) !important;
+  color: white !important;
+  border-radius: 12px;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(255, 94, 98, 0.2);
+}
+
+.pasta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 94, 98, 0.35);
+}
+
+.pasta-btn:active {
+  transform: translateY(0);
+}
+
+/* 이모지 파티클 애니메이션 레이어 */
+.emoji-area {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 999;
+  overflow: hidden;
+}
+
+.emoji-particle {
+  position: absolute;
+  bottom: -60px;
+  font-size: 32px;
+  user-select: none;
+  will-change: transform, opacity;
+  animation: floatUp 4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(0.5);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-110vh) rotate(var(--rotate-angle, 360deg)) scale(var(--scale-factor, 1.2));
+    opacity: 0;
+  }
+}
